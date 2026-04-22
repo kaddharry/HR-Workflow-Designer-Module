@@ -72,14 +72,14 @@ export function CanvasToolbar() {
     }
   };
 
-  const runSimulation = async () => {
+  const runSimulation = async (selectedStartNodeId?: string) => {
     // Reset any previous animation
     useSimulationStore.getState().resetAnimation();
 
     try {
       setSimStatus('running');
       const graph = serializeGraph();
-      const result = await postSimulate(graph);
+      const result = await postSimulate(graph, selectedStartNodeId);
       setResult(result);
 
       if (result.status === 'success') toast.success('Simulation complete');
@@ -112,14 +112,14 @@ export function CanvasToolbar() {
       return;
     }
 
-    await runSimulation();
+    await runSimulation(startNodes.length === 1 ? startNodes[0].id : undefined);
   };
 
   const handleStartNodeSelected = async (_nodeId: string) => {
     setShowStartPicker(false);
     setPendingStartNodes([]);
     // Proceed with simulation (the API uses BFS from start nodes internally)
-    await runSimulation();
+    await runSimulation(_nodeId);
   };
 
   const handleExport = () => {

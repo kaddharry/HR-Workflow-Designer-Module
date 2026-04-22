@@ -14,6 +14,7 @@ interface UIState {
   selectEdge: (id: string | null) => void;
   setValidationErrors: (errors: ValidationError[]) => void;
   togglePanel: (open?: boolean) => void;
+  openNodeEditor: () => void;
   setBackgroundMode: (mode: BackgroundMode) => void;
   setConnectingNodeId: (id: string | null) => void;
 }
@@ -33,10 +34,11 @@ export const useUIStore = create<UIState>((set) => ({
   validationErrors: [],
   backgroundMode: getInitialBg(),
   connectingNodeId: null,
-  selectNode: (id) => set({ selectedNodeId: id, selectedEdgeId: null, isPanelOpen: !!id }),
+  selectNode: (id) => set({ selectedNodeId: id, selectedEdgeId: null }),
   selectEdge: (id) => set({ selectedEdgeId: id, selectedNodeId: null, isPanelOpen: false }),
   setValidationErrors: (errors) => set({ validationErrors: errors }),
   togglePanel: (open) => set((state) => ({ isPanelOpen: open !== undefined ? open : !state.isPanelOpen })),
+  openNodeEditor: () => set({ isPanelOpen: true }),
   setBackgroundMode: (mode) => {
     localStorage.setItem('wf-bg-mode', mode);
     set({ backgroundMode: mode });

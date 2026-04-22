@@ -13,8 +13,8 @@ export const handlers = [
   }),
 
   http.post('/api/simulate', async ({ request }) => {
-    const { graph } = await request.json() as { graph: WorkflowGraph };
-    const result = await runClaudeSimulation(graph);
+    const { graph, startNodeId } = await request.json() as { graph: WorkflowGraph, startNodeId?: string };
+    const result = await runClaudeSimulation(graph, startNodeId);
     return HttpResponse.json(result);
   }),
 

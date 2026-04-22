@@ -1,7 +1,7 @@
 import { anthropic, CLAUDE_MODEL_USER, MAX_TOKENS } from '../api/claudeClient';
 import type { WorkflowGraph, SimulationResult, SimulationStep } from '../types/workflow';
 
-function buildMockSimulation(graph: WorkflowGraph): SimulationResult {
+function buildMockSimulation(graph: WorkflowGraph, startNodeId?: string): SimulationResult {
   const startTime = Date.now();
   const steps: SimulationStep[] = [];
 
@@ -14,10 +14,12 @@ function buildMockSimulation(graph: WorkflowGraph): SimulationResult {
   });
 
   // ── Find Start node ───────────────────────────────────
-  const startNode = graph.nodes.find(n => {
-    const d = n.data as Record<string, unknown>;
-    return d.type === 'start' || n.type === 'start';
-  });
+  const startNode = startNodeId 
+    ? graph.nodes.find(n => n.id === startNodeId)
+    : graph.nodes.find(n => {
+        const d = n.data as Record<string, unknown>;
+        return d.type === 'start' || n.type === 'start';
+      });
 
   if (!startNode) {
     return {
@@ -126,14 +128,14 @@ function buildMockSimulation(graph: WorkflowGraph): SimulationResult {
   };
 }
 
-export async function runClaudeSimulation(graph: WorkflowGraph): Promise<SimulationResult> {
+export async function runClaudeSimulation(graph: WorkflowGraph, startNodeId?: string): Promise<SimulationResult> {
   const startTime = Date.now();
   const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
 
   // If no real API key, use mock simulation
-  if (!apiKey || apiKey === 'sk-ant-dummy-key-for-development' || apiKey === 'your_anthropic_api_key_here') {
+  if (!apiKey || apiKey === 'sk-ant-dummy-key-for-development' || apiKey === 'your_anthropic_api_key_here' || apiKey === 'dummy-key-for-github') {
     await new Promise(resolve => setTimeout(resolve, 1200));
-    return buildMockSimulation(graph);
+    return buildMockSimulation(graph, startNodeId);
   }
 
   try {
@@ -163,6 +165,6 @@ SimulationResult schema:
     const result = JSON.parse(text) as SimulationResult;
     return { ...result, executionTimeMs: Date.now() - startTime };
   } catch {
-    return buildMockSimulation(graph);
+    return buildMockSimulation(graph, startNodeId);
   }
 }

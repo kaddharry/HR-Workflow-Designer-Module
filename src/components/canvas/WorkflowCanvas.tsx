@@ -53,6 +53,8 @@ function Flow() {
   const backgroundMode = useUIStore(state => state.backgroundMode);
   const setConnectingNodeId = useUIStore(state => state.setConnectingNodeId);
 
+  const openNodeEditor = useUIStore(state => state.openNodeEditor);
+
   // Edge toolbar midpoint state
   const [edgeMidpoint, setEdgeMidpoint] = useState<{ x: number; y: number } | null>(null);
 
@@ -111,16 +113,15 @@ function Flow() {
   // Single click to select node
   const onNodeClick: NodeMouseHandler = useCallback((_, node) => {
     selectNode(node.id);
-    selectEdge(null);
     setEdgeMidpoint(null);
-  }, [selectNode, selectEdge]);
+  }, [selectNode]);
 
   // Double-click opens node form panel for editing
   const onNodeDoubleClick: NodeMouseHandler = useCallback((_, node) => {
     selectNode(node.id);
-    selectEdge(null);
     setEdgeMidpoint(null);
-  }, [selectNode, selectEdge]);
+    openNodeEditor();
+  }, [selectNode, openNodeEditor]);
 
   const onEdgeClick = useCallback((_: React.MouseEvent, edge: Edge) => {
     selectEdge(edge.id);
